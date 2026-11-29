@@ -56,20 +56,20 @@ jobs:
       - name: Publish (win-x64, self-contained single file)
         shell: pwsh
         run: |
-           = 'Stop'
-           = @('-c', 'Release', '-r', 'win-x64', '--self-contained', 'true',
+           $ErrorActionPreference = 'Stop'
+           $publishArgs = @('-c', 'Release', '-r', 'win-x64', '--self-contained', 'true',
                        '-p:PublishSingleFile=true', '-p:EnableCompressionInSingleFile=true', '-o', 'publish')
           if (:GITHUB_REF_TYPE -eq 'tag') {  += "-p:Version=$(:GITHUB_REF_NAME -replace '^v', '')" }
           dotnet publish PocketTray.csproj @pubArgs
-          if ( -ne 0) { throw 'dotnet publish failed' }
+          if ($LASTEXITCODE -ne 0) { throw 'dotnet publish failed' }
       - name: Collect runtime files
         shell: pwsh
         run: |
-           = 'Stop'
-          New-Item -ItemType Directory -Force app-dist | Out-Null
+           $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force stage | Out-Null
           # Only what the app needs at run time: the exe and the loose separator icon it reads from disk.
-          Copy-Item publish\PocketTray.exe app-dist\
-          Copy-Item publish\x-mark-512.ico app-dist\
+          Copy-Item publish\PocketTray.exe stage\
+          Copy-Item publish\x-mark-512.ico stage\
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
